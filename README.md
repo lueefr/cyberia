@@ -1,73 +1,52 @@
-# Cyberia - Steam Plugin
+# Cyberia
 
-Cyberia is a Steam client plugin that enhances your gaming experience by adding custom download and installation capabilities directly to Steam store and community pages.
+Cyberia is a Millennium plugin that adds an **Enter Cyberia** action to Steam app pages. It checks configured API endpoints, downloads a ZIP package, validates it, and passes it to ACCELA for installation.
 
-## Overview
+## Current architecture
 
-This plugin integrates seamlessly with Steam's interface, adding an "Enter Cyberia". When clicked, it initiates a streamlined download and installation process for games through configurable API endpoints.
+Cyberia now uses the Starlight plugin engine:
 
-## Features
+- The millennium.toml file is the plugin manifest.
+- The backend directory contains the Lua backend and RPC methods.
+- The frontend directory contains the Millennium Quick Access settings page.
+- The webview directory injects Cyberia controls into Steam Store and Community app pages.
+- The original Trixie font is bundled as a plugin resource.
 
-- **One-Click Game Management**: Adds an "Enter Cyberia" button directly on Steam app pages
-- **Multiple API Support**: Configure and manage multiple download APIs simultaneously
-- **Real-Time Progress Tracking**: Visual progress bar with status updates during downloads
-- **Cross-Platform Support**: Full functionality on Windows or Linux with ACCELA integration
-- **Custom UI**: Themed interface with smooth animations and feedback
-- **Settings Management**: Easy-to-use settings modal for configuration
-- **Anti-Spam Protection**: Built-in mechanisms to prevent multiple simultaneous operations
+The legacy Python backend, plugin.json manifest, and manual Steam UI copy/injection flow have been removed.
 
-## Technical Details
+## Requirements
 
-### Architecture
+- Millennium 3.4.0 or newer with the Starlight plugin engine.
+- Bun 1.0 or newer to build the plugin.
+- curl available on the system for streamed downloads.
+- ACCELA installed to process and install downloaded packages.
 
-The plugin consists of:
-- **Frontend Script** (`public/cyberia.js`): Injects UI elements and handles user interactions
-- **Backend Handler** (Python): Processes download requests and manages API communications
-- **Configuration** (`backend/settings.json`): Stores API endpoints and settings
+## Build
 
-### API Configuration
+Run these commands from the repository root:
 
-Supports multiple API endpoints with individual configuration:
-- **Name**: Identifier for the API
-- **URL**: Endpoint template (e.g., `https://api.example.com/manifest/<appid>`)
-- **API Key**: Authentication token (optional)
-- **Enabled**: Toggle for selective API usage
+1. Install dependencies with bun install.
+2. Build and install the plugin with bun run build.
+3. Enable Cyberia in Millennium Settings if it is not enabled automatically.
 
-### UI Components
-
-- **Main Button**: "Enter Cyberia" - initiates game download/installation
-- **Settings Button**: Access configuration panel
-- **Progress Modal**: Real-time status with:
-  - Current operation status
-  - Download progress bar
-  - Cancel/Hide controls
-  - Success/error feedback
-
-## Credits & Inspiration
-
-This plugin was initially inspired by the **LuaTools** plugin for Steam. While LuaTools served as a conceptual foundation and starting point, **nearly all functionality has been completely rewritten** from scratch to create Cyberia.
-
-## Installation
-
-This plugin is designed to work with the **Millennium** Steam client framework. Place the plugin files in the appropriate Millennium plugins directory.
+For development, run bun run dev. Starlight watches source files and restarts or reloads the plugin according to millennium.toml.
 
 ## Configuration
 
-1. Click the "Settings" button next to "Enter Cyberia"
-2. Configure your API endpoints:
-   - Add API name, URL template, and optional API key
-   - Enable/disable specific APIs
-3. (Windows only) Set ACCELA executable path if needed
-4. Save settings
+Open Cyberia from Millennium Quick Access or click **Settings** next to the Cyberia button on a Steam app page.
 
-## Usage
+Each API entry has a name, URL template, optional bearer token, and enabled toggle. Put the literal placeholder <appid> in the URL where the Steam application ID should be substituted. Cyberia tries enabled APIs in their configured order and accepts only ZIP responses.
 
-1. Navigate to any Steam app page
-2. Click "Enter Cyberia" to start the download process
-3. Monitor progress in the modal popup
-4. Game will be automatically added to your Steam library when complete
+The ACCELA path is optional when automatic detection works. On Windows, set the path to ACCELA.exe if it is not found automatically. On Linux and macOS, Cyberia checks ~/.local/share/ACCELA/run.sh and ~/.local/share/ACCELA/ACCELA before checking PATH.
+
+## Existing settings
+
+Cyberia stores settings through Millennium's plugin configuration API. On first load, it attempts to import the previous backend/settings.json file before falling back to the bundled default API configuration.
+
+## Download behavior
+
+Downloads run in a detached worker so the Steam page remains responsive. The UI polls the worker for progress, and the Cancel action stops the active transfer or installation process. Each downloaded file is checked for a ZIP signature before ACCELA is launched.
 
 ## License
 
-This project is provided as-is for educational and personal use. Please ensure compliance with Steam's Terms of Service and applicable laws when using this plugin.
-
+This project is provided as-is for educational and personal use. Ensure that use of external download services complies with their terms and with Steam's applicable terms.
