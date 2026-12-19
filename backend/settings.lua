@@ -1,5 +1,6 @@
 local fs = require("fs")
 local json = require("json")
+local logger = require("logger")
 local millennium = require("millennium")
 local utils = require("utils")
 
@@ -46,12 +47,19 @@ local function load_legacy_settings()
         end
     end
 
-    local ok, content = pcall(millennium.assets.read, "backend/settings.json")
+    return nil
+end
+
+local function load_default_settings()
+    local ok, content = pcall(millennium.assets.read, "resources/settings.default.json")
     if ok then
-        return decode_settings(content)
+        local data = decode_settings(content)
+        if data then
+            return data
+        end
     end
 
-    return nil
+    return { api_list = DEFAULT_API_LIST, accela_location = "" }
 end
 
 local function normalize_api_list(value)
@@ -89,8 +97,11 @@ function settings.load()
         if legacy and type(legacy.api_list) == "table" then
             api_list = normalize_api_list(legacy.api_list)
             accela_location = trim(legacy.accela_location)
+            logger:info("Cyberia imported existing backend/settings.json configuration")
         else
-            api_list = DEFAULT_API_LIST
+            local defaults = load_default_settings()
+            api_list = normalize_api_list(defaults.api_list)
+            accela_location = trim(defaults.accela_location)
         end
 
         millennium.config.set("api_list", api_list)
@@ -98,8 +109,8 @@ function settings.load()
 
     if type(accela_location) ~= "string" then
         accela_location = ""
-        millennium.config.set("accela_location", accela_location)
     end
+    millennium.config.set("accela_location", accela_location)
 
     return {
         api_list = normalize_api_list(api_list),

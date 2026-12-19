@@ -6,7 +6,7 @@ author = "lueefr"
 description = "A themed Steam download and installation helper."
 
 [assets]
-resources = ["resources/**/*", "backend/settings.json"]
+resources = ["resources/**/*"]
 
 [backend]
 entry = "backend/main.lua"
